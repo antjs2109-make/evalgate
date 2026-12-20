@@ -1,0 +1,19 @@
+# build & package artifacts
+build/
+dist/
+*.egg-info/
+src/evalgate/resources/
+
+# runtime data (SQLite store, reports, exports, e2e/scan reports, watchlist)
+runs/*
+!runs/.gitkeep
+
+# python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+coverage.xml
+htmlcov/
