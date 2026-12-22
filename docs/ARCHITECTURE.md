@@ -126,7 +126,7 @@ gates(gate_id PK, baseline_run, candidate_run, created_at, data_json)
 
 - `LLMProvider` / `OpenAICompatibleProvider`: `POST {base_url}/chat/completions`, `temperature=0`, returns `Completion(text, prompt_tokens, completion_tokens, latency_ms, model)`. Raises `AdapterNotConfigured` without a key. Injectable `httpx.Client` for tests.
 - `EvalBackend` / `OfflineEvalBackend`: metric names `faithfulness`, `hallucination`, `groundedness`, `answer_relevancy`; deterministic atom-overlap scores.
-- `FutureAGIAdapter`: capability detection via `importlib.util.find_spec` (safe for missing parent packages); `register_tracing()` lazily imports `fi_instrumentation`; `evaluate()` tries `fi.evals.evaluate` and falls back to offline; `trace_to_dict()` exports span summaries.
+- `FutureAGIAdapter`: capability detection via `importlib.util.find_spec` (safe for missing parent packages); `evals_available()` = `ai-evaluation` installed (its local metrics need no API key) → `evaluate()` calls real `fi.evals.evaluate` (aliases `hallucination → hallucination_score`, forwards optional `query`), backend `futureagi-local`; `tracing_available()` = `fi-instrumentation-otel` + `FI_API_KEY`/`FI_SECRET_KEY` → `register_tracing()` registers a `ProjectType.OBSERVE` provider; `status()` reports `futureagi` / `futureagi-local-evals` / `offline-fallback`; `trace_to_dict()` exports span summaries. `scripts/futureagi_eval.py` runs the real local metrics over the seeded store → `docs/futureagi_evals.json`.
 - `OTLPExporter`: `to_otlp_spans(trace)` builds deterministic OTLP/HTTP JSON (32-hex traceId, 16-hex spanIds, fixed epoch 2026-12-01T00:00:00Z + span offsets); `export()` POSTs to `{endpoint}/v1/traces` only when configured.
 
 ## 9. Determinism & reproducibility

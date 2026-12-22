@@ -108,3 +108,24 @@ With `pip install fi-instrumentation-otel` + `FI_API_KEY`/`FI_SECRET_KEY`, `Futu
 ### One thing we fixed
 
 Findings 1–3 above — the Korean particle word-boundary bug being the main one: a trace failure (`CASE-PAY-002`) led to a regex fix that took hallucination recall from "silently blind to Korean-adjacent dates/IDs" to 7/7 with zero false positives.
+
+---
+
+## Future AGI `ai-evaluation` local run — 23 Dec 2026
+
+Future AGI's `ai-evaluation` package ships keyless local metrics (`from fi.evals import evaluate`). We installed **ai-evaluation 1.1.0** (`pip install ai-evaluation`, no API key) and scored all 120 traces (60 baseline + 60 regressed):
+
+```bash
+PYTHONPATH=src python3 scripts/futureagi_eval.py   # -> docs/futureagi_evals.json
+```
+
+| Metric (Future AGI local) | v1.0-baseline | v1.1-regressed | Δ |
+|---|---:|---:|---:|
+| `faithfulness` (mean, 60 traces) | 0.5950 | 0.5450 | −0.0500 |
+| `hallucination_score` (mean) | 0.6197 | 0.5749 | −0.0448 |
+| `faithfulness` on numeric_drift cases (n=4) | 0.7000 | 0.3250 | −0.3750 |
+| `faithfulness` on date_drift cases (n=3) | 0.7000 | 0.2333 | −0.4667 |
+
+**What this showed.** The real Future AGI local engine flags the drift faults (numeric_drift 0.70 → 0.33, date_drift 0.70 → 0.23), so it works as a second opinion. But without the optional NLI model (`ai-evaluation[nli]`, which needs a model download) or the hosted Turing engine, the keyless metric falls back to a word-overlap heuristic that tokenizes Korean particles separately (`PO-1001는` ≠ `PO-1001`) and under-scores even the clean baseline (0.595). That is exactly the gap EvalGate's deterministic atom evaluator closes: on the same 120 traces it has precision/recall/F1 = 1.000 with 0 false positives and catches every drifted amount and date (7/7). The adapter (`evalgate/adapters/futureagi.py`) now calls `fi.evals.evaluate` whenever `ai-evaluation` is importable — no key required — and reports backend `futureagi-local`; with `FI_API_KEY`/`FI_SECRET_KEY` + `fi-instrumentation-otel` it reports `futureagi` and can register the OBSERVE tracer.
+
+**Reproduce the scores.** `docs/futureagi_evals.json` holds the per-case 120-trace table (variant, case_id, fault, both metric scores). `python3 -m pytest -q` includes a stub test (`test_futureagi_adapter_local_evals_without_keys`) that locks the no-key local path.

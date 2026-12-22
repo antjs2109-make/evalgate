@@ -8,8 +8,10 @@ with nothing but the standard offline stack:
 * ``ai-evaluation`` — ``from fi.evals import evaluate``; ``evaluate("faithfulness",
   output=..., context=...)`` returns ``.score`` / ``.passed``.
 
-When either package or the ``FI_API_KEY`` / ``FI_SECRET_KEY`` pair is missing,
-``available()`` is ``False`` and the caller transparently uses the offline
+``ai-evaluation`` local metrics need **no API key** (Future AGI docs: 72 local
+metrics), so evals activate as soon as the package is installed; tracing still
+needs ``fi-instrumentation-otel`` plus the ``FI_API_KEY`` / ``FI_SECRET_KEY``
+pair. When neither is present, the caller transparently uses the offline
 deterministic evaluators (``OfflineEvalBackend``), which implement the same
 metric names and return identical 0..1 scores.
 """
@@ -52,24 +54,43 @@ class FutureAGIAdapter:
     def has_credentials() -> bool:
         return bool(os.environ.get("FI_API_KEY") and os.environ.get("FI_SECRET_KEY"))
 
+    # Future AGI metric names differ slightly from our shorthand.
+    METRIC_ALIASES: dict[str, str] = {"hallucination": "hallucination_score"}
+
+    def evals_available(self) -> bool:
+        """``ai-evaluation`` installed → its keyless local engine can score outputs."""
+        return self.packages()["ai_evaluation"]
+
+    def tracing_available(self) -> bool:
+        return self.has_credentials() and self.packages()["fi_instrumentation"]
+
     def available(self) -> bool:
+        """Full live mode: Future AGI tracing + evals with FI credentials."""
         pkgs = self.packages()
         return self.has_credentials() and pkgs["fi_instrumentation"] and pkgs["ai_evaluation"]
 
     def status(self) -> dict[str, Any]:
         pkgs = self.packages()
+        if self.available():
+            mode = "futureagi"
+        elif self.evals_available():
+            mode = "futureagi-local-evals"
+        else:
+            mode = "offline-fallback"
         return {
             "name": self.name,
             "packages": pkgs,
             "credentials": self.has_credentials(),
+            "evals_available": self.evals_available(),
+            "tracing_available": self.tracing_available(),
             "available": self.available(),
-            "mode": "futureagi" if self.available() else "offline-fallback",
+            "mode": mode,
         }
 
     # -- tracing --------------------------------------------------------------
     def register_tracing(self, project_name: str = "evalgate-procureops") -> Any:
         """Register a Future AGI OBSERVE tracer provider (real call; needs the package + keys)."""
-        if not self.available():
+        if not self.tracing_available():
             raise AdapterNotConfigured(
                 "Future AGI tracing needs `pip install fi-instrumentation-otel` and FI_API_KEY/FI_SECRET_KEY"
             )
@@ -88,15 +109,27 @@ class FutureAGIAdapter:
         self._tracer_provider = None
 
     # -- evals ----------------------------------------------------------------
-    def evaluate(self, metric: str, output: str, context: str) -> tuple[float, bool, str]:
-        """Return (score, passed, backend_used). Falls back to the offline evaluator."""
-        if self.available():
+    def evaluate(
+        self, metric: str, output: str, context: str, *, query: str | None = None
+    ) -> tuple[float, bool, str]:
+        """Return (score, passed, backend_used). Falls back to the offline evaluator.
+
+        Future AGI's ``ai-evaluation`` package runs its local metrics without an API
+        key, so evals activate as soon as the package is importable. ``query`` is
+        forwarded for metrics that need the original request (``answer_relevancy``).
+        """
+        if self.evals_available():
             try:
                 fi_evals = importlib.import_module("fi.evals")
-                result = fi_evals.evaluate(metric, output=output, context=context)
+                f_name = self.METRIC_ALIASES.get(metric, metric)
+                kwargs: dict[str, Any] = {"output": output, "context": context}
+                if query is not None:
+                    kwargs["query"] = query
+                result = fi_evals.evaluate(f_name, **kwargs)
                 score = float(getattr(result, "score", 0.0))
                 passed = bool(getattr(result, "passed", score >= 0.5))
-                return score, passed, "futureagi"
+                backend = "futureagi" if self.has_credentials() else "futureagi-local"
+                return score, passed, backend
             except Exception:  # pragma: no cover - only when live SDK errors
                 pass
         score = self.fallback.score(metric, output, context)

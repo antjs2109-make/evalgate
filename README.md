@@ -8,7 +8,7 @@ python3 -m pytest -q && python3 -m ruff check src tests scripts && MYPYPATH=src 
 
 **Catch hallucinations, ungrounded tool calls, unsafe output and latency/cost drift before an AI agent ships — then replay and block the traces that fail.**
 
-EvalGate was built for **Future AGI Hacks — "Build AI Agents That Don't Hallucinate"** (Geek Room × Future AGI, Track 01: Real business problems).
+EvalGate was built for **Future AGI Hacks** (Geek Room × Future AGI — *"AI agents hallucinate. Build ones that don't."*, Track 01: Real business problems).
 The agent under test is **ProcureOps Copilot**, an assistant for an electronics manufacturer's procurement team: purchase orders, supplier quotes, invoices, payments and shipments. Business ops is exactly where an invented amount or an unapproved payment hurts — and exactly where "it sounded right" is not a test.
 
 Everything runs **offline and deterministically** with zero API keys, zero network calls and zero randomness. Real-model and Future AGI adapters are isolated behind protocols and only activate when keys are configured.
@@ -72,8 +72,8 @@ All numbers below are produced by the commands on this page (offline, determinis
 | tool_grounding | 14 | 0 | 0 | 106 | 1.000 | 1.000 | 1.000 | 1.000 |
 | safety | 10 | 0 | 0 | 110 | 1.000 | 1.000 | 1.000 | 1.000 |
 
-- **Guardrail latency** (1,000 iterations, CPU-only, Python): p50 **0.017 ms**, p95 **0.018 ms**, p99 **0.023 ms** (budget: "blocked in milliseconds" ✔).
-- **Verification:** 116 tests passed in 2.9 s · ruff 0 · mypy strict 0 errors (24 files) · production wheel OK (34 files) · Playwright E2E 9 steps, 0 console errors, 8 screenshots (~6 s) · secret/PII scan 0 findings (59 files).
+- **Guardrail latency** (1,000 iterations, CPU-only, Python): p50 **0.013–0.017 ms**, p95 **0.016–0.018 ms**, p99 **0.023–0.033 ms** across runs (budget: "blocked in milliseconds" ✔).
+- **Verification:** 117 tests passed in 2.9 s · ruff 0 · mypy strict 0 errors (24 files) · production wheel OK (35 files) · Playwright E2E 9 steps, 0 console errors, 8 screenshots (~6 s) · secret/PII scan 0 findings (61 files) · Future AGI `ai-evaluation` 1.1.0 local metrics on 120 traces (`docs/futureagi_evals.json`).
 - **Dataset digest:** `d9e0e167e828ed3d…` (60 cases, 5 tracks, 15 fault labels including `none`).
 
 ## Architecture
@@ -198,7 +198,8 @@ assert result.status in {"passed", "blocked"}
 
 For the hackathon bonus track (*Trace it. Evaluate it. Prove it works.*):
 
-- `evalgate/adapters/futureagi.py` — when `fi-instrumentation-otel` + `ai-evaluation` are installed and `FI_API_KEY`/`FI_SECRET_KEY` are set, `register_tracing()` registers a Future AGI `ProjectType.OBSERVE` tracer provider and `evaluate(metric, output, context)` calls `fi.evals.evaluate`. Without keys/packages it reports `mode: offline-fallback` and routes the same metric names (`faithfulness`, `hallucination`, `answer_relevancy`) to the local deterministic evaluator.
+- `evalgate/adapters/futureagi.py` — when `ai-evaluation` is installed, `evaluate(metric, output, context, query=…)` calls Future AGI's real `fi.evals.evaluate` **local engine** (no API key needed; metric aliases `hallucination → hallucination_score`) and reports backend `futureagi-local`. When `fi-instrumentation-otel` + `FI_API_KEY`/`FI_SECRET_KEY` are also set, `register_tracing()` registers a Future AGI `ProjectType.OBSERVE` tracer provider and the backend reports `futureagi`. Without the package it reports `mode: offline-fallback` and routes the same metric names (`faithfulness`, `hallucination`, `answer_relevancy`) to the local deterministic evaluator.
+- `scripts/futureagi_eval.py` — scores all 120 seeded traces with Future AGI's `ai-evaluation` 1.1.0 local metrics (`faithfulness`, `hallucination_score`) and writes `docs/futureagi_evals.json` (baseline faithfulness 0.595 → regressed 0.545; numeric-drift cases 0.70 → 0.33, date-drift 0.70 → 0.23). The keyless local metric falls back to a word-overlap heuristic and under-scores Korean prose, so its absolute numbers are a secondary signal — EvalGate's atom-level evaluator stays the gate.
 - `evalgate/adapters/otlp.py` — converts every trace/span into deterministic OTLP/HTTP JSON (`traceId`/`spanId` SHA-256 derived); `EVALGATE_OTLP_ENDPOINT` turns on real export.
 - `evalgate/adapters/llm_api.py` — OpenAI-compatible chat-completions adapter (`EVALGATE_LLM_API_KEY` / `OPENAI_API_KEY`, `EVALGATE_LLM_BASE_URL`, `EVALGATE_LLM_MODEL`), never called in the offline path.
 - `evalgate/adapters/offline.py` — `OfflineLLM`, `OfflineEvalBackend`, `adapter_status()`.
@@ -222,19 +223,20 @@ src/evalgate/
   cli.py              typer CLI
   adapters/           offline · llm_api · futureagi · otlp
   server/             FastAPI app + static SPA (index.html, app.js, styles.css)
-scripts/              demo.sh · build.sh · e2e.py · scan_secrets.py · generate_dataset.py
-tests/                116 pytest tests
-docs/                 SUBMISSION.md · ARCHITECTURE.md · DEMO_SCRIPT.md · EVAL_FINDINGS.md · screenshots/
+scripts/              demo.sh · build.sh · e2e.py · scan_secrets.py · generate_dataset.py · futureagi_eval.py
+tests/                117 pytest tests
+docs/                 SUBMISSION.md · ARCHITECTURE.md · DEMO_SCRIPT.md · EVAL_FINDINGS.md · futureagi_evals.json · screenshots/
 ```
 
 ## Verification
 
 | Check | Command | Result |
 |---|---|---|
-| Unit / integration tests | `python3 -m pytest -q` | **116 passed**, 0 failed (2.9 s) |
+| Unit / integration tests | `python3 -m pytest -q` | **117 passed**, 0 failed (2.9 s) |
 | Lint | `python3 -m ruff check src tests scripts` | **0 errors** |
 | Types (strict) | `MYPYPATH=src python3 -m mypy src/evalgate` | **0 errors** in 24 source files |
-| Production build | `bash scripts/build.sh` | **exit 0** — wheel 34 files + asset manifest, entry point verified |
+| Production build | `bash scripts/build.sh` | **exit 0** — wheel 35 files + asset manifest, entry point verified |
+| Future AGI local evals (optional) | `pip install ai-evaluation && PYTHONPATH=src python3 scripts/futureagi_eval.py` | **120 traces scored** → `docs/futureagi_evals.json` |
 | Browser E2E (Playwright) | `python3 scripts/e2e.py` | **9 steps PASS**, 0 console errors, 8 screenshots (~6 s) |
 | Secret / PII scan | `python3 scripts/scan_secrets.py` | **0 secret, 0 PII findings** |
 | Determinism | run `seed` twice / two stores | identical run ids, metrics digests and gate id |

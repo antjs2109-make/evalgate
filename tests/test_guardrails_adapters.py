@@ -146,6 +146,43 @@ def test_futureagi_adapter_offline_fallback(monkeypatch: pytest.MonkeyPatch) -> 
     assert bad_score < 0.95 and bad_passed is False
 
 
+def test_futureagi_adapter_local_evals_without_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+    import types
+
+    monkeypatch.delenv("FI_API_KEY", raising=False)
+    monkeypatch.delenv("FI_SECRET_KEY", raising=False)
+    calls: dict[str, object] = {}
+
+    class _Result:
+        score = 0.42
+        passed = False
+
+    fake = types.ModuleType("fi.evals")
+
+    def _evaluate(metric: str, **kwargs: object) -> _Result:
+        calls["metric"] = metric
+        calls.update(kwargs)
+        return _Result()
+
+    fake.evaluate = _evaluate  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "fi", types.ModuleType("fi"))
+    monkeypatch.setitem(sys.modules, "fi.evals", fake)
+    monkeypatch.setattr(
+        FutureAGIAdapter,
+        "packages",
+        classmethod(lambda cls: {"fi_instrumentation": False, "ai_evaluation": True}),
+    )
+
+    adapter = FutureAGIAdapter()
+    assert adapter.available() is False  # tracing still needs keys + fi-instrumentation
+    assert adapter.evals_available() is True
+    assert adapter.status()["mode"] == "futureagi-local-evals"
+    score, passed, backend = adapter.evaluate("hallucination", "out", "ctx", query="q")
+    assert (score, passed, backend) == (0.42, False, "futureagi-local")
+    assert calls == {"metric": "hallucination_score", "output": "out", "context": "ctx", "query": "q"}
+
+
 def test_futureagi_trace_to_dict(seeded) -> None:
     trace = seeded.store.list_traces(run_id=seeded.baseline.run_id)[0]
     payload = FutureAGIAdapter().trace_to_dict(trace)
