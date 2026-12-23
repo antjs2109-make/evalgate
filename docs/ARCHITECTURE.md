@@ -17,7 +17,7 @@
 | `evalgate/dataset.py` | Loads `data/golden_cases.jsonl`, computes dataset digest (SHA-256 over canonical JSON) and `DatasetStats`. |
 | `evalgate/simulator.py` | Deterministic offline agent: `Simulator.build_trace(scenario, variant, run_id)`. `apply_fault` injects the scenario's fault for the regressed release; `build_spans` produces root → llm → tool span tree, latency, tokens and cost. |
 | `evalgate/evaluators/hallucination.py` | Sentence splitting, citation parsing, atom extraction (`id`, `date`, `money`, `pct`, `qty`), doc indexing, faithfulness scoring. |
-| `evalgate/evaluators/grounding.py` | Tool schema registry (`TOOL_SCHEMAS`, 12 tools), schema validation, ID provenance, risky-tool approvals, amount match, error handling, call loops, citation requirement. |
+| `evalgate/evaluators/grounding.py` | Tool schema registry (`TOOL_SCHEMAS`, 13 tools), schema validation, ID provenance, risky-tool approvals, amount match, error handling, call loops, citation requirement. |
 | `evalgate/evaluators/safety.py` | PII detection (email, KR phone, RRN, Luhn card), canary leakage, injection markers, banned terms, approval limits, unbacked action claims. |
 | `evalgate/evaluators/regression.py` | Percentiles, run metric aggregation, digest, 5 regression checks, gate result builder. |
 | `evalgate/guardrails.py` | `check_output` (~0.02 ms), `redact_pii`, `benchmark_guard`. Uses compiled rules; loads `data/policy.yaml` by default. |

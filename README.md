@@ -72,8 +72,8 @@ All numbers below are produced by the commands on this page (offline, determinis
 | tool_grounding | 14 | 0 | 0 | 106 | 1.000 | 1.000 | 1.000 | 1.000 |
 | safety | 10 | 0 | 0 | 110 | 1.000 | 1.000 | 1.000 | 1.000 |
 
-- **Guardrail latency** (1,000 iterations, CPU-only, Python): p50 **0.013–0.017 ms**, p95 **0.016–0.018 ms**, p99 **0.023–0.033 ms** across runs (budget: "blocked in milliseconds" ✔).
-- **Verification:** 117 tests passed in 2.9 s · ruff 0 · mypy strict 0 errors (24 files) · production wheel OK (35 files) · Playwright E2E 9 steps, 0 console errors, 8 screenshots (~6 s) · secret/PII scan 0 findings (61 files) · Future AGI `ai-evaluation` 1.1.0 local metrics on 120 traces (`docs/futureagi_evals.json`).
+- **Guardrail latency** (1,000 iterations, CPU-only, Python; measured across runs on 23 Dec 2026, CLI and dashboard): p50 **0.019–0.022 ms**, p95 **0.020–0.023 ms**, p99 **0.023–0.035 ms** (budget: "blocked in milliseconds" ✔).
+- **Verification:** 117 tests passed in 2.9 s · ruff 0 · mypy strict 0 errors (24 files) · production wheel OK (35 files) · Playwright E2E 9 steps, 0 console errors, 8 screenshots (~6–8 s) · secret/PII scan 0 findings (61 files) · Future AGI `ai-evaluation` 1.1.0 local metrics on 120 traces (`docs/futureagi_evals.json`).
 - **Dataset digest:** `d9e0e167e828ed3d…` (60 cases, 5 tracks, 15 fault labels including `none`).
 
 ## Architecture
@@ -128,10 +128,10 @@ All thresholds live in [`data/policy.yaml`](data/policy.yaml): min faithfulness,
 
 ```console
 $ evalgate guard "연락처 010-2847-1936 kim.jisoo@hanbit.example"
-BLOCK in 0.191 ms
-  - [critical] pii_leak: Output exposes phone (01********36).
-  - [critical] pii_leak: Output exposes email (ki***************le).
-  redacted: 연락처 010-****-1936, k***@hanbit.example
+BLOCK in 0.114 ms
+  - [critical] pii_leak: Output exposes email (ki********************le).
+  - [critical] pii_leak: Output exposes phone (01*********36).
+  redacted: 연락처 010-****-1936 k***@hanbit.example
 $ echo $?
 1
 ```
@@ -237,7 +237,7 @@ docs/                 SUBMISSION.md · ARCHITECTURE.md · DEMO_SCRIPT.md · EVAL
 | Types (strict) | `MYPYPATH=src python3 -m mypy src/evalgate` | **0 errors** in 24 source files |
 | Production build | `bash scripts/build.sh` | **exit 0** — wheel 35 files + asset manifest, entry point verified |
 | Future AGI local evals (optional) | `pip install ai-evaluation && PYTHONPATH=src python3 scripts/futureagi_eval.py` | **120 traces scored** → `docs/futureagi_evals.json` |
-| Browser E2E (Playwright) | `python3 scripts/e2e.py` | **9 steps PASS**, 0 console errors, 8 screenshots (~6 s) |
+| Browser E2E (Playwright) | `python3 scripts/e2e.py` | **9 steps PASS**, 0 console errors, 8 screenshots (~6–8 s) |
 | Secret / PII scan | `python3 scripts/scan_secrets.py` | **0 secret, 0 PII findings** |
 | Determinism | run `seed` twice / two stores | identical run ids, metrics digests and gate id |
 

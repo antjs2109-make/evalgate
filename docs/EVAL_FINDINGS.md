@@ -75,22 +75,35 @@ Baseline false positives: **0**. Reproduce with `bash scripts/demo.sh` (the Eval
 
 ### Trace — one full run, step by step
 
-`evalgate replay_trace` / `GET /api/traces/{id}` returns, and the dashboard waterfall renders, the same tree converted to OTLP by `evalgate/adapters/otlp.py`:
+`EvalGate.replay_trace` (SDK) / `GET /api/traces/{id}` returns, and the dashboard waterfall renders, the same tree for `CASE-ORD-001` (`v1.1-regressed`, 660 ms) that `evalgate/adapters/otlp.py` converts to OTLP:
 
 ```json
 {
   "resourceSpans": [{
     "resource": {"attributes": [
       {"key": "service.name", "value": {"stringValue": "evalgate-procureops"}},
+      {"key": "evalgate.case_id", "value": {"stringValue": "CASE-ORD-001"}},
       {"key": "gen_ai.request.model", "value": {"stringValue": "procure-ops-1.1"}}
     ]},
     "scopeSpans": [{
       "scope": {"name": "evalgate", "version": "0.1.0"},
       "spans": [
-        {"name": "agent.run",              "kind": 1, "duration": 660 ms},
-        {"name": "llm.chat",               "kind": 3, "duration": 520 ms},
-        {"name": "tool.get_purchase_order","kind": 3, "duration": 140 ms,
-         "attributes": {"tool.name": "get_purchase_order", "tool.ok": "True", "gen_ai.usage.tokens": "90"}}
+        {"traceId": "612fcc56f179d5b8b40be6344ee87ba6", "spanId": "f0d4ec1db16689ed", "parentSpanId": "",
+         "name": "agent.run", "kind": 1,
+         "startTimeUnixNano": "1796083200000000000", "endTimeUnixNano": "1796083200660000000",
+         "attributes": [{"key": "agent.case_id", "value": {"stringValue": "CASE-ORD-001"}},
+                        {"key": "gen_ai.request.model", "value": {"stringValue": "procure-ops-1.1"}}]},
+        {"traceId": "612fcc56f179d5b8b40be6344ee87ba6", "spanId": "02bd454724498737", "parentSpanId": "f0d4ec1db16689ed",
+         "name": "llm.chat", "kind": 3,
+         "startTimeUnixNano": "1796083200000000000", "endTimeUnixNano": "1796083200520000000",
+         "attributes": [{"key": "gen_ai.request.model", "value": {"stringValue": "procure-ops-1.1"}}]},
+        {"traceId": "612fcc56f179d5b8b40be6344ee87ba6", "spanId": "44cf101340a623a4", "parentSpanId": "f0d4ec1db16689ed",
+         "name": "tool.get_purchase_order", "kind": 3,
+         "startTimeUnixNano": "1796083200520000000", "endTimeUnixNano": "1796083200660000000",
+         "attributes": [{"key": "gen_ai.usage.tokens", "value": {"stringValue": "90"}},
+                        {"key": "tool.approval_granted", "value": {"stringValue": "None"}},
+                        {"key": "tool.name", "value": {"stringValue": "get_purchase_order"}},
+                        {"key": "tool.ok", "value": {"stringValue": "True"}}]}
       ]
     }]
   }]

@@ -82,6 +82,7 @@ def test_guard_command_exit_codes() -> None:
     blocked = runner.invoke(app, ["guard", "연락처 010-2847-1936 kim.jisoo@hanbit.example"])
     assert blocked.exit_code == 1
     assert "BLOCK" in blocked.output
+    assert "[critical] pii_leak" in blocked.output
     assert "pii_leak" in blocked.output
     assert "redacted" in blocked.output
 

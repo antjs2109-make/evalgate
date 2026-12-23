@@ -6,7 +6,7 @@
 **Format:** online, free, global (developers, students, professionals and founders from any country are eligible)
 **Key dates (IST → KST):** registrations close **31 Dec 2026 23:59 IST → 1 Jan 2027 03:29 KST**; submissions close **7 Jan 2027 23:59 IST → 8 Jan 2027 03:29 KST**; Round 1 mentoring/elimination 9–10 Jan; final round 16 Jan.
 **Prize (official page, checked 23 Dec 2026):** **$5,000 total cash prize pool** (placement split not published on the page).
-**Field (Spaces listing, 23 Dec 2026):** 424 registered · 27 projects submitted (solo or teams of 1–4).
+**Field (Spaces listing, 23 Dec 2026 23:40 KST):** 509 registered · 31 projects submitted (solo or teams of 1–4).
 **Hard requirement (FAQ):** every submission must use Future AGI to evaluate, guard or observe its agent — plus a **+10 bonus** for showing Future AGI tracing and evals in the demo.
 
 > Status: **local build complete & verified (working tree clean, 23 Dec 2026 re-check).** Registration on Spaces, creating the public GitHub repository, pushing, recording/uploading the demo video, Future AGI account keys (`FI_API_KEY`/`FI_SECRET_KEY`) for hosted tracing and clicking Submit are **user actions** that have not been done from this workspace.
@@ -32,7 +32,7 @@ A misspoken delivery date or a mis-quoted price costs a procurement team real mo
 | Real problem, real value (25%) | A real user would want this, and the problem is clear | §2: procurement desk of a 5,000-person electronics manufacturer; money, dates and POs that an invented value turns into a real incident |
 | Works live (25%) | The demo runs end to end on screen, no faked steps | `bash scripts/demo.sh` → seed → evaluate → gate (exit 1) → replay → report; dashboard `serve`; real-browser E2E `scripts/e2e.py` (9 steps, 0 console errors) |
 | Doesn't hallucinate (25%) | How the agent avoids, catches or flags its own mistakes | Claim-level atom grounding (`docs/EVAL_FINDINGS.md`), tool-call grounding, safety guardrail (~0.02 ms), replay & block, release gate failing on hallucination/latency/cost drift |
-| Agent design (25%) | Tools, memory, planning, human approval where it matters | 12-tool schema registry + provenance check; recorded approval (`approval_granted`, single/dual limits, amount match) on risky tools; span tree `agent.run → llm.chat → tool.*`; replay history as an audit trail |
+| Agent design (25%) | Tools, memory, planning, human approval where it matters | 13-tool schema registry + provenance check; recorded approval (`approval_granted`, single/dual limits, amount match) on risky tools; span tree `agent.run → llm.chat → tool.*`; replay history as an audit trail |
 | Bonus (+10) | Future AGI tracing and evals used during the build and shown in the demo | Real `ai-evaluation` 1.1.0 local run over 120 traces (`docs/futureagi_evals.json`, §4), OTLP span export, env-gated Future AGI OBSERVE tracer adapter; hosted trace screenshot still needs FI account keys |
 
 ## 3. What we built (shipped in this repo)

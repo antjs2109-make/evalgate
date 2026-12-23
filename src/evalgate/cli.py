@@ -155,7 +155,8 @@ def guard(
     color = "green" if decision.allowed else "red"
     console.print(f"[{color}]{decision.action.upper()}[/{color}] in {decision.latency_ms:.3f} ms")
     for finding in decision.findings:
-        console.print(f"  - [{finding.severity}] {finding.code}: {finding.message}")
+        # Rich treats "[critical]" as markup and would swallow the severity label.
+        console.print(f"  - \\[{finding.severity}] {finding.code}: {finding.message}")
     if decision.redacted_text:
         console.print(f"  redacted: {decision.redacted_text}")
     raise typer.Exit(code=0 if decision.allowed else 1)
