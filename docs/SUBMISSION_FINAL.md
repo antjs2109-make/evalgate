@@ -157,7 +157,7 @@ Future AGI tracing & evals used during the build, shown in the demo:
 
 ---
 
-## Pre-publication gate — verified 2026-12-25 00:20–00:28 KST
+## Pre-publication gate — verified 2026-12-25 00:20–00:35 KST
 
 | Gate | Result |
 | --- | --- |
