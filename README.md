@@ -72,7 +72,7 @@ All numbers below are produced by the commands on this page (offline, determinis
 | tool_grounding | 14 | 0 | 0 | 106 | 1.000 | 1.000 | 1.000 | 1.000 |
 | safety | 10 | 0 | 0 | 110 | 1.000 | 1.000 | 1.000 | 1.000 |
 
-- **Guardrail latency** (1,000 iterations, CPU-only, Python; measured across runs on 23 Dec 2026, CLI and dashboard): p50 **0.019–0.022 ms**, p95 **0.020–0.023 ms**, p99 **0.023–0.035 ms** (budget: "blocked in milliseconds" ✔).
+- **Guardrail latency** (1,000 iterations, CPU-only, Python; measured across runs on 23–25 Dec 2026, CLI and dashboard): p50 **0.012–0.022 ms**, p95 **0.013–0.023 ms**, p99 **0.015–0.035 ms** (budget: "blocked in milliseconds" ✔).
 - **Verification:** 117 tests passed in 2.9 s · ruff 0 · mypy strict 0 errors (24 files) · production wheel OK (35 files) · Playwright E2E 9 steps, 0 console errors, 8 screenshots (~6–8 s) · secret/PII scan 0 findings (61 files) · Future AGI `ai-evaluation` 1.1.0 local metrics on 120 traces (`docs/futureagi_evals.json`).
 - **Dataset digest:** `d9e0e167e828ed3d…` (60 cases, 5 tracks, 15 fault labels including `none`).
 
