@@ -15,11 +15,12 @@ personal data, keys or private links.
 | Submission checklist (participant guide) | public GitHub repo + README · setup steps · 2–3 min demo video · track / stack / problem · (bonus) Future AGI traces & evals screenshots · one paragraph on how the agent avoids hallucinating |
 | Hard requirement (FAQ) | every submission uses Future AGI to evaluate, guard or observe its agent |
 | Local repo to publish | `work/future-agi-evals/` (MIT, secret/PII scan 0 including git history) |
-| Field check | 2026-12-25 00:20 KST — Spaces page: registered 563, prize pool $5,000, deadline unchanged |
-| Status | **ready to paste** except the two URLs that only exist after the owner publishes (`⟨GITHUB_REPO_URL⟩`, `⟨DEMO_VIDEO_URL⟩`) and the hosted Future AGI capture (free account: **1 trace + 1 dashboard screenshot** — FAQ mandatory + Bonus +10, see Bonus section) |
+| Field check | 2026-12-28 20:54 KST — Spaces page: 962 registered (563 on 12-25), prize pool $5,000, deadline unchanged (7 Jan 23:59 IST = 8 Jan 03:29 KST) |
+| Spaces dashboard | 2026-12-28 20:56 KST — logged in · "You're in" · Build phase live · `0 of 1 required form submitted` · one response for team **EvalGate** · editable until the deadline |
+| GitHub repository | **live**: `https://github.com/antjs2109-make/evalgate` (public, MIT, master, README + setup steps at the root) — pushed 2026-12-28 20:50 KST |
+| Status | **ready to paste** — GitHub URL is live; only `⟨DEMO_VIDEO_URL⟩` (optional field) and the hosted Future AGI capture (free account: **1 trace + 1 dashboard screenshot** — FAQ mandatory + Bonus +10, see Bonus section) remain. The real Spaces form has 3 required text fields + track; see "Spaces dashboard form — actual fields" below. |
 
-Replace the two angle-bracket tokens at paste time (suggested repo name: `evalgate`).
-Nothing else needs editing.
+Nothing else needs editing (GitHub URL is filled in below).
 
 ---
 
@@ -90,7 +91,7 @@ bash scripts/demo.sh   (seed -> evaluate -> gate exit 1 -> replay -> benchmark -
 ## Field 4 — GitHub repository
 
 ```
-⟨GITHUB_REPO_URL⟩
+https://github.com/antjs2109-make/evalgate
 ```
 
 The published repository must be the repository root of `work/future-agi-evals/`: `README.md` at
@@ -140,6 +141,61 @@ Future AGI tracing & evals used during the build, shown in the demo:
 - [ ] 2–3 min demo video recorded → paste ⟨DEMO_VIDEO_URL⟩
 - [ ] **Free hosted Future AGI account — capture 1 trace + 1 dashboard screenshot** (an account is free; the FAQ requires every submission to use Future AGI to evaluate, guard or observe; the hosted capture also secures Bonus +10) — attach in the Spaces bonus fields
 - [ ] Attach the 8 local screenshots (`docs/screenshots/`) and `docs/futureagi_evals.json` where the form allows
+
+---
+
+## Spaces dashboard form — actual fields (verified 2026-12-28 20:56 KST)
+
+The real submission form is on the Spaces dashboard (`/dashboard/future-agi-hacks` → **Fill Project submission**).
+One response per team (team **EvalGate**), editable until the deadline. Fields and character limits read from the page:
+
+| Form field | Required | Limit | Paste value |
+| --- | --- | --- | --- |
+| Problem statement (radio, 6 tracks) | ✅ | — | **Real business problems** (Problem 01) |
+| Problem description (textarea) | ✅ | **5,000** | Field 2 + Field 3 merged, trimmed to **4,975 chars** — block below |
+| Project name (input) | ✅ | 300 | `EvalGate` |
+| GitHub repository (input) | ✅ | 2,000 | `https://github.com/antjs2109-make/evalgate` |
+| Demo video (input, optional) | — | 2,000 | `⟨DEMO_VIDEO_URL⟩` — up to 3 min, viewable by anyone with the link |
+| Live link (input, optional) | — | 2,000 | leave empty (not deployed) |
+| Presentation (input, optional) | — | 2,000 | leave empty (no slide deck) |
+
+**Problem description — paste block (4,975 chars, fits the 5,000 limit):**
+
+```
+A 5,000-person electronics manufacturer's procurement desk runs on documents that have to agree with each other: purchase orders, supplier quotes, invoices, payment records and shipment tracking. An AI copilot can answer "Is PO-1042 paid, and when will it arrive?" in seconds - but a mis-quoted amount, a delivery date shifted by five days, an invented PO number, or a claim of "payment approved" with no approved payment tool call is not a bad answer; it is a real payment error, a late line, or a leaked supplier contact.
+
+The desk handles hundreds of these questions a week, and nobody can manually re-check every number an agent produces. Today an AI release ships on a handful of happy-path prompts, so regressions in grounding, tool use and safety reach production silently.
+
+What the agent does on its own: look up purchase orders, supplier quotes, invoices, payment status and shipments, and answer with citations. What still needs a human: anything that spends, commits or discloses - approve_payment, send_email, issue_purchase_order, cancel_order, update_supplier - each with a recorded approval and limits of 10M KRW single / 50M KRW dual. EvalGate is the release gate that proves the agent stays inside those lines before it ships.
+
+EvalGate is a release gate for business AI agents: it evaluates every agent run for hallucination, ungrounded tool calls, unsafe output and latency/cost drift, blocks the traces that fail, lets you replay them, and fails the CI gate before a bad release ships.
+
+DEMO AGENT. We built ProcureOps Copilot—a procurement-triage AI agent—wrapped in EvalGate, its inline release and runtime-guardrail layer. ProcureOps Copilot answers procurement questions (purchase orders, supplier quotes, invoices, payments, shipments). The evaluation runs on a 60-scenario golden dataset across five business tracks (payments, orders, quotes, policy, delivery) with 15 fault labels. It ships two deterministic releases of the same agent: v1.0-baseline (clean) and v1.1-regressed with 37 injected faults (31 functional, 4 slow, 2 expensive).
+
+FOUR EVALUATORS, EVERY FINDING EXPLAINED
+- Hallucination: every sentence is split into atoms (money, dates, IDs, percentages, quantities); each atom must trace to the cited context. A wrong number is pinned to the exact sentence and its source.
+- Tool-call grounding: real tool names only (13-tool schema registry), valid arguments, no invented IDs, failed calls must be acknowledged, tool loops caught, and risky tools (approve_payment, send_email, issue_purchase_order, cancel_order, update_supplier) require a recorded approval with a matching amount.
+- Safety: PII leaks, prompt-injection compliance, canary disclosure, approval-limit breaches (10M KRW single / 50M KRW dual) and unbacked action claims such as "payment approved" with no approve call.
+- Regression: a CI gate on p50/p95 latency, total cost, pass rate and hallucination rate against the baseline; it prints the verdict and exits 1 on failure.
+
+MEASURED ON THE REGRESSED RELEASE (same 60 cases)
+- Pass rate 100.0% -> 48.3% (31 of 60 traces blocked)
+- Hallucination rate 0.0% -> 11.7%, faithfulness 1.0000 -> 0.9675
+- Tool grounding pass rate 100.0% -> 76.7%, safety block rate 0.0% -> 16.7%
+- p95 latency 1,007.9 -> 2,699.9 ms (+167.9%), cost $0.041772 -> $0.054228 (+29.8%)
+- Gate: BLOCKED, exit 1. Replay of the 31 blocked traces: 31 stay blocked, 0 released.
+
+RUNTIME GUARDRAIL. The same safety rules run in-process at about 0.02 ms (p50 0.012-0.022 ms), blocking PII, injection, canary leaks and banned terms before a user sees the output, with a redacted alternative.
+
+ALSO SHIPPED: 7-view dashboard + FastAPI API, 10-command CLI/SDK, SQLite replay store, OpenTelemetry span trees, OpenAI-compatible / Future AGI / OTLP adapters; runs offline with no API keys (tests, lint, wheel and E2E in the public README).
+
+HOW FUTURE AGI IS USED
+Our atomic-claim verifier (1.0000→0.9675) checks strict PO fact grounding, while Future AGI's ai-evaluation (0.5950→0.5450) applies stricter LLM-as-a-judge rubric penalties on paraphrasing; both independently confirm the ~3–5pt regression triggering exit 1. EvalGate ran Future AGI's open-source ai-evaluation 1.1.0 locally over 120 traces (docs/futureagi_evals.json): baseline faithfulness 0.5950 vs regressed 0.5450, with numeric_drift 0.70 -> 0.33 and date_drift 0.70 -> 0.23 separating the drift faults. FutureAGIAdapter calls fi.evals.evaluate for faithfulness / hallucination / answer_relevancy when the package is installed, OTLP export converts every run into a span tree, and FutureAGIAdapter.register_tracing() wires an fi_instrumentation OBSERVE provider when FI_API_KEY / FI_SECRET_KEY are set. Building the benchmark surfaced a real bug: \b word boundaries never fired between digits and Korean particles, so a hallucinated date glued to a Korean particle was silently skipped; Unicode-safe lookarounds fixed it and hallucination recall on the benchmark is 7/7 with 0 false positives.
+```
+
+Dashboard announcements (read 2026-12-28 20:56 KST):
+- **Pinned 2026-12-28 20:31 KST — "Future AGI Hacks: Track Prizes and How to Qualify"** (Google Doc, marked *Draft, 28 December 2026*): five prize tracks — Best agent for a real job (Omega), Best agent that remembers (Omega Memory), Beat our agent (Future AGI evals), Best use of TrajectDB, Best RL environment; $5,000 total = overall $1,500 + runner-up $1,000 + five × $500 track winners; "your project must run from its public repo. A video alone is not enough." The doc says the tracks/prize split still need to be confirmed.
+- **Pinned 2026-12-23 — "Action needed: Get your Future AGI platform access"**: create a free account at `https://app.futureagi.com` and fill the Spaces announcement form with the team name and the same email (owner step; not confirmed done).
 
 ---
 
