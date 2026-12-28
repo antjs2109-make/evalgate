@@ -17,3 +17,6 @@ __pycache__/
 .venv/
 coverage.xml
 htmlcov/
+
+# local backups
+*.bak-*

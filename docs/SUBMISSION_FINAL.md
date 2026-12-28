@@ -16,7 +16,7 @@ personal data, keys or private links.
 | Hard requirement (FAQ) | every submission uses Future AGI to evaluate, guard or observe its agent |
 | Local repo to publish | `work/future-agi-evals/` (MIT, secret/PII scan 0 including git history) |
 | Field check | 2026-12-25 00:20 KST — Spaces page: registered 563, prize pool $5,000, deadline unchanged |
-| Status | **ready to paste** except the two URLs that only exist after the owner publishes: `⟨GITHUB_REPO_URL⟩`, `⟨DEMO_VIDEO_URL⟩` |
+| Status | **ready to paste** except the two URLs that only exist after the owner publishes (`⟨GITHUB_REPO_URL⟩`, `⟨DEMO_VIDEO_URL⟩`) and the hosted Future AGI capture (free account: **1 trace + 1 dashboard screenshot** — FAQ mandatory + Bonus +10, see Bonus section) |
 
 Replace the two angle-bracket tokens at paste time (suggested repo name: `evalgate`).
 Nothing else needs editing.
@@ -48,7 +48,7 @@ What the agent does on its own: look up purchase orders, supplier quotes, invoic
 ```
 EvalGate is a release gate for business AI agents: it evaluates every agent run for hallucination, ungrounded tool calls, unsafe output and latency/cost drift, blocks the traces that fail, lets you replay them, and fails the CI gate before a bad release ships.
 
-DEMO AGENT. ProcureOps Copilot answers procurement questions (purchase orders, supplier quotes, invoices, payments, shipments) for an electronics manufacturer's operations team. The evaluation runs on a 60-scenario golden dataset across five business tracks (payments, orders, quotes, policy, delivery) with 15 fault labels. It ships two deterministic releases of the same agent: v1.0-baseline (clean) and v1.1-regressed with 37 injected faults (31 functional, 4 slow, 2 expensive).
+DEMO AGENT. We built ProcureOps Copilot—a procurement-triage AI agent—wrapped in EvalGate, its inline release and runtime-guardrail layer. ProcureOps Copilot answers procurement questions (purchase orders, supplier quotes, invoices, payments, shipments) for an electronics manufacturer's operations team. The evaluation runs on a 60-scenario golden dataset across five business tracks (payments, orders, quotes, policy, delivery) with 15 fault labels. It ships two deterministic releases of the same agent: v1.0-baseline (clean) and v1.1-regressed with 37 injected faults (31 functional, 4 slow, 2 expensive).
 
 FOUR EVALUATORS, EVERY FINDING EXPLAINED
 - Hallucination: every sentence is split into atoms (money, dates, IDs, percentages, quantities); each atom must trace to the cited context. A wrong number is pinned to the exact sentence and its source.
@@ -69,11 +69,10 @@ RUNTIME GUARDRAIL. The same safety rules run in-process at about 0.02 ms (p50 0.
 ALSO SHIPPED
 - A 7-view dashboard + FastAPI API (zero JS dependencies) and a CLI/SDK with 10 commands
 - SQLite store with replay history, OpenTelemetry span trees, clean OpenAI-compatible / Future AGI / OTLP adapters
-- 117 tests, ruff and mypy strict clean, a production wheel, and a 9-step Playwright E2E run with 0 console errors
-- Everything runs offline and deterministically: no API keys required, every number reproducible
+- Everything runs offline and deterministically: no API keys required, every number reproducible (tests, lint, wheel and E2E details are in the public README)
 
 HOW FUTURE AGI IS USED
-EvalGate ran Future AGI's open-source ai-evaluation 1.1.0 locally over 120 traces (docs/futureagi_evals.json): baseline faithfulness 0.5950 vs regressed 0.5450, with numeric_drift 0.70 -> 0.33 and date_drift 0.70 -> 0.23 separating the drift faults. FutureAGIAdapter calls fi.evals.evaluate for faithfulness / hallucination / answer_relevancy when the package is installed, OTLP export converts every run into a span tree, and FutureAGIAdapter.register_tracing() wires an fi_instrumentation OBSERVE provider when FI_API_KEY / FI_SECRET_KEY are set. Building the benchmark surfaced a real bug: \b word boundaries never fired between digits and Korean particles, so a hallucinated date glued to a Korean particle was silently skipped; Unicode-safe lookarounds fixed it and hallucination recall on the benchmark is 7/7 with 0 false positives.
+Our atomic-claim verifier (1.0000→0.9675) checks strict PO fact grounding, while Future AGI's ai-evaluation (0.5950→0.5450) applies stricter LLM-as-a-judge rubric penalties on paraphrasing; both independently confirm the ~3–5pt regression triggering exit 1. EvalGate ran Future AGI's open-source ai-evaluation 1.1.0 locally over 120 traces (docs/futureagi_evals.json): baseline faithfulness 0.5950 vs regressed 0.5450, with numeric_drift 0.70 -> 0.33 and date_drift 0.70 -> 0.23 separating the drift faults. FutureAGIAdapter calls fi.evals.evaluate for faithfulness / hallucination / answer_relevancy when the package is installed, OTLP export converts every run into a span tree, and FutureAGIAdapter.register_tracing() wires an fi_instrumentation OBSERVE provider when FI_API_KEY / FI_SECRET_KEY are set. Building the benchmark surfaced a real bug: \b word boundaries never fired between digits and Korean particles, so a hallucinated date glued to a Korean particle was silently skipped; Unicode-safe lookarounds fixed it and hallucination recall on the benchmark is 7/7 with 0 false positives.
 
 STACK
 Python 3.11+, Pydantic, FastAPI + Uvicorn, SQLite, Typer + Rich, vanilla JS dashboard, Future AGI ai-evaluation 1.1.0, OpenTelemetry OTLP.
@@ -133,7 +132,14 @@ Future AGI tracing & evals used during the build, shown in the demo:
 | A trace of one full run, step by step | `docs/screenshots/02-traces.png`, `03-trace-detail.png` (span waterfall) |
 | Evals on a small test set, with the scores | `docs/screenshots/08-dataset-benchmark.png`, `docs/futureagi_evals.json` (120 traces, ai-evaluation 1.1.0), `docs/EVAL_FINDINGS.md` |
 | One thing you fixed because a trace or eval showed it was wrong | `docs/EVAL_FINDINGS.md` (Unicode word-boundary bug in the Korean atom extractor; 120-trace recall 7/7 after the fix) |
-| Hosted Future AGI trace/eval screenshot | **not available** — no Future AGI account keys were used; the local `ai-evaluation` run is real and reproducible without a key |
+| Hosted Future AGI trace + dashboard (**FAQ mandatory + Bonus +10**) | **TO CAPTURE — owner, 3 minutes, free Future AGI account:** (1) sign up free and create a project + keys, set `FI_API_KEY` / `FI_SECRET_KEY`; (2) run one agent trace through `FutureAGIAdapter.register_tracing()` (fi_instrumentation OBSERVE provider) or one `fi.evals.evaluate` call; (3) capture **1 trace screenshot + 1 dashboard screenshot** and attach them here |
+
+### Pre-submission checklist (owner — free hosted account: 1 trace + 1 dashboard)
+
+- [ ] Public GitHub repository pushed: `work/future-agi-evals/` with `README.md` at the root → paste ⟨GITHUB_REPO_URL⟩
+- [ ] 2–3 min demo video recorded → paste ⟨DEMO_VIDEO_URL⟩
+- [ ] **Free hosted Future AGI account — capture 1 trace + 1 dashboard screenshot** (an account is free; the FAQ requires every submission to use Future AGI to evaluate, guard or observe; the hosted capture also secures Bonus +10) — attach in the Spaces bonus fields
+- [ ] Attach the 8 local screenshots (`docs/screenshots/`) and `docs/futureagi_evals.json` where the form allows
 
 ---
 
@@ -176,5 +182,6 @@ Future AGI tracing & evals used during the build, shown in the demo:
 ## After the owner's approval — the only remaining step
 
 1. Create a public GitHub repository and push `work/future-agi-evals/` (branch `master`).
-2. Open the Spaces dashboard → submit: paste Fields 1–3, the GitHub URL, the optional video URL, and attach the bonus screenshots.
-3. Keep the confirmation screenshot.
+2. Capture the **free hosted Future AGI trace + dashboard** (1 trace screenshot + 1 dashboard screenshot; see `Bonus (+10)` above).
+3. Open the Spaces dashboard → submit: paste Fields 1–3, the GitHub URL, the optional video URL, and attach the bonus screenshots (including the hosted trace/dashboard capture).
+4. Keep the confirmation screenshot.
